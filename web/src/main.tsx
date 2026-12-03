@@ -35,7 +35,7 @@ function Boot({ children }: { children: ReactNode }) {
   if (!ready)
     return (
       <div className="grid min-h-dvh place-items-center" aria-busy>
-        <span className="wordmark text-[34px] text-ink/20">buildgram</span>
+        <span className="wordmark text-[34px] text-ink/25">buildgram</span>
       </div>
     );
   return children;

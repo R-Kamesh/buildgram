@@ -6,6 +6,7 @@ import { FollowButton } from "../components/FollowButton";
 import { GridSkeleton, PostGrid } from "../components/PostGrid";
 import { Sentinel } from "../components/Sentinel";
 import { Sheet } from "../components/Sheet";
+import { glowStyle, paletteOf, useAmbient } from "../lib/ambient";
 import { ApiError, api } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { compact } from "../lib/format";
@@ -30,84 +31,90 @@ export function Profile() {
     enabled: u.isSuccess,
   });
 
-  if (u.error instanceof ApiError && u.error.status === 404) return <NotFound what="account" />;
   const p = u.data;
   const items = posts.data?.pages.flatMap((pg) => pg.items) ?? [];
+  // Light the page with the avatar's colours, or the latest post's when there is no photo.
+  const hash = p?.avatarBlurhash ?? items[0]?.media.blurhash;
+  const pal = hash ? paletteOf(hash) : null;
+  useAmbient(pal);
+  if (u.error instanceof ApiError && u.error.status === 404) return <NotFound what="account" />;
 
   return (
-    <div className="mx-auto max-w-[960px] md:px-6 md:py-10">
-      <header className="px-4 pt-6 pb-6 md:px-2 md:pt-0 md:pb-10">
+    <div className="mx-auto max-w-[1120px] md:px-8 md:py-12">
+      <header className="relative isolate px-4 pt-8 pb-8 md:px-2 md:pt-2 md:pb-12">
         {!p ? (
           <div className="flex items-center gap-6">
-            <div className="skeleton h-[88px] w-[88px] rounded-full md:h-[132px] md:w-[132px]" />
+            <div className="skeleton h-[96px] w-[96px] rounded-full md:h-[148px] md:w-[148px]" />
             <div className="space-y-2.5">
-              <div className="skeleton h-6 w-44 rounded" />
+              <div className="skeleton h-8 w-56 rounded" />
               <div className="skeleton h-4 w-28 rounded" />
             </div>
           </div>
         ) : (
-          <div className="flex flex-col gap-5 md:flex-row md:items-center md:gap-10">
-            <div className="flex items-center gap-5">
+          <div className="flex flex-col gap-6 md:flex-row md:items-center md:gap-12">
+            <div className="relative w-fit">
+              {pal && <div className="avatar-glow" style={glowStyle(pal)} aria-hidden />}
               <span className="md:hidden">
-                <Avatar user={p} size={88} />
+                <Avatar user={p} size={96} />
               </span>
               <span className="hidden md:block">
-                <Avatar user={p} size={132} />
+                <Avatar user={p} size={148} />
               </span>
-              <div className="min-w-0 md:hidden">
-                <h1 className="truncate font-display text-[26px] leading-tight font-semibold tracking-[-0.025em]">{p.displayName}</h1>
-                <p className="text-ink-3">@{p.username}</p>
-              </div>
             </div>
             <div className="min-w-0 flex-1">
-              <div className="hidden items-baseline gap-3 md:flex">
-                <h1 className="truncate font-display text-[36px] leading-tight font-semibold tracking-[-0.03em]">{p.displayName}</h1>
-                <span className="text-ink-3">@{p.username}</span>
-                {p.followsYou && !p.isMe && <span className="rounded-md bg-line-2 px-2 py-0.5 text-[12.5px] text-ink-2">Follows you</span>}
-              </div>
-              <dl className="mt-1 flex gap-6 text-[15px] md:mt-3">
-                <Stat n={p.postsCount} label={p.postsCount === 1 ? "post" : "posts"} />
-                <button onClick={() => setList("followers")} className="hover:underline">
-                  <Stat n={p.followersCount} label={p.followersCount === 1 ? "follower" : "followers"} />
-                </button>
-                <button onClick={() => setList("following")} className="hover:underline">
-                  <Stat n={p.followingCount} label="following" />
-                </button>
-              </dl>
-              {p.bio && <p className="mt-3 max-w-[52ch] text-[15px] whitespace-pre-line">{p.bio}</p>}
-              <div className="mt-4 flex gap-2">
-                {p.isMe ? (
-                  <>
-                    <Link to="/settings/profile" className="grid h-10 place-items-center rounded-full border border-line bg-panel px-5 text-[14px] font-semibold hover:border-ink-3">
-                      Edit profile
-                    </Link>
-                    <button
-                      onClick={async () => {
-                        await signOut();
-                        nav("/login");
-                      }}
-                      className="h-10 rounded-full px-4 text-[14px] font-medium text-ink-2 hover:bg-line-2"
-                    >
-                      Sign out
-                    </button>
-                  </>
-                ) : (
-                  <FollowButton username={p.username} following={p.isFollowing} followsYou={p.followsYou} />
-                )}
+              <h1 className="font-display text-[34px] leading-[1.02] font-semibold tracking-[-0.035em] break-words md:text-[56px]">{p.displayName}</h1>
+              <p className="mt-1.5 flex flex-wrap items-center gap-2 text-ink-3">
+                @{p.username}
+                {p.followsYou && !p.isMe && <span className="rounded-full border border-white/10 px-2.5 py-0.5 text-[12.5px] text-ink-2">Follows you</span>}
+              </p>
+              {p.bio && <p className="mt-3 max-w-[60ch] text-[15.5px] leading-[1.6] whitespace-pre-line text-ink-2">{p.bio}</p>}
+              <div className="mt-5 flex flex-wrap items-center gap-x-8 gap-y-4">
+                <dl className="flex gap-6">
+                  <Stat n={p.postsCount} label={p.postsCount === 1 ? "post" : "posts"} />
+                  <button onClick={() => setList("followers")} className="rounded-lg text-left transition-opacity duration-200 hover:opacity-80">
+                    <Stat n={p.followersCount} label={p.followersCount === 1 ? "follower" : "followers"} />
+                  </button>
+                  <button onClick={() => setList("following")} className="rounded-lg text-left transition-opacity duration-200 hover:opacity-80">
+                    <Stat n={p.followingCount} label="following" />
+                  </button>
+                </dl>
+                <div className="flex gap-2">
+                  {p.isMe ? (
+                    <>
+                      <Link
+                        to="/settings/profile"
+                        className="grid h-10 place-items-center rounded-full border border-white/15 bg-white/[.04] px-5 text-[14px] font-semibold transition-colors duration-200 hover:border-white/30"
+                      >
+                        Edit profile
+                      </Link>
+                      <button
+                        onClick={async () => {
+                          await signOut();
+                          nav("/login");
+                        }}
+                        className="h-10 rounded-full px-4 text-[14px] font-medium text-ink-2 transition-colors duration-200 hover:bg-white/[.06] hover:text-ink"
+                      >
+                        Sign out
+                      </button>
+                    </>
+                  ) : (
+                    <FollowButton username={p.username} following={p.isFollowing} followsYou={p.followsYou} />
+                  )}
+                </div>
               </div>
             </div>
           </div>
         )}
       </header>
 
-      <div className="border-t border-line pt-0.5 md:pt-6">
+      <div className="px-1 md:px-0">
         {posts.isLoading && <GridSkeleton />}
         <PostGrid posts={items} />
         {posts.isSuccess && items.length === 0 && (
-          <div className="px-6 py-20 text-center">
-            <p className="font-display text-[22px] font-semibold">{p?.isMe ? "Share your first image" : "No posts yet"}</p>
+          <div className="rounded-3xl border border-dashed border-white/10 px-6 py-20 text-center">
+            <p className="font-display text-[24px] font-semibold tracking-[-0.02em]">{p?.isMe ? "Share your first image" : "No posts yet"}</p>
             {p?.isMe && (
-              <Link to="/new" className="mt-4 inline-grid h-11 place-items-center rounded-full bg-cobalt px-6 font-semibold text-white hover:bg-cobalt-2">
+              <Link to="/new" className="mt-5 inline-grid h-11 place-items-center rounded-full bg-pearl px-6 font-semibold text-void transition-colors duration-200 hover:bg-white">
                 Create a post
               </Link>
             )}
@@ -123,8 +130,9 @@ export function Profile() {
 
 function Stat({ n, label }: { n: number; label: string }) {
   return (
-    <span>
-      <strong className="font-semibold">{compact(n)}</strong> <span className="text-ink-2">{label}</span>
+    <span className="block">
+      <strong className="block font-display text-[22px] leading-none font-semibold tracking-[-0.02em] tabular-nums">{compact(n)}</strong>
+      <span className="text-[13px] text-ink-3">{label}</span>
     </span>
   );
 }
@@ -142,7 +150,7 @@ function PeopleSheet({ username, kind, onClose }: { username: string; kind: "fol
       <ul className="p-2">
         {people.map((u) => (
           <li key={u.id}>
-            <Link to={`/${u.username}`} onClick={onClose} className="flex items-center gap-3 rounded-xl p-2.5 hover:bg-line-2">
+            <Link to={`/${u.username}`} onClick={onClose} className="flex items-center gap-3 rounded-xl p-2.5 transition-colors duration-200 hover:bg-white/[.05]">
               <Avatar user={u} size={44} />
               <span className="min-w-0">
                 <span className="block truncate font-semibold">{u.displayName}</span>

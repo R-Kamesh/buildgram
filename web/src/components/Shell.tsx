@@ -5,6 +5,7 @@ import { api } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { connectLive, disconnectLive, onLive } from "../lib/live";
 import type { Notification } from "../lib/types";
+import { AmbientBackdrop } from "../lib/ambient";
 import { Avatar } from "./Avatar";
 import { BellIcon, CompassIcon, HomeIcon, PlusIcon } from "./Icons";
 import { useToast } from "./Toasts";
@@ -59,10 +60,11 @@ export function Shell() {
 
   return (
     <div className="min-h-dvh md:pl-[76px] lg:pl-[232px]">
+      <AmbientBackdrop />
       {/* Desktop rail */}
       <nav
         aria-label="Main"
-        className="fixed inset-y-0 left-0 z-30 hidden w-[76px] flex-col border-r border-line bg-panel px-3 py-6 md:flex lg:w-[232px] lg:px-4"
+        className="glass fixed inset-y-0 left-0 z-30 hidden w-[76px] flex-col border-r border-white/[.06] px-3 py-6 md:flex lg:w-[232px] lg:px-4"
       >
         <Link to="/" className="mb-8 flex items-center gap-2.5 px-2.5">
           <Logo />
@@ -75,8 +77,8 @@ export function Shell() {
                 to={to}
                 end={to === "/"}
                 className={({ isActive }) =>
-                  `group relative flex items-center gap-3.5 rounded-xl px-2.5 py-2.5 text-[15px] transition-colors hover:bg-line-2 ${
-                    isActive ? "font-semibold text-ink" : "text-ink-2"
+                  `group relative flex items-center gap-3.5 rounded-xl px-2.5 py-2.5 text-[15px] transition-colors duration-200 hover:bg-white/[.06] hover:text-ink ${
+                    isActive ? "bg-white/[.07] font-semibold text-ink" : "text-ink-2"
                   }`
                 }
               >
@@ -97,7 +99,7 @@ export function Shell() {
               <NavLink
                 to={`/${user.username}`}
                 className={({ isActive }) =>
-                  `flex items-center gap-3.5 rounded-xl px-2.5 py-2.5 text-[15px] hover:bg-line-2 ${isActive ? "font-semibold" : "text-ink-2"}`
+                  `flex items-center gap-3.5 rounded-xl px-2.5 py-2.5 text-[15px] transition-colors duration-200 hover:bg-white/[.06] hover:text-ink ${isActive ? "bg-white/[.07] font-semibold" : "text-ink-2"}`
                 }
               >
                 <Avatar user={user} size={24} />
@@ -106,9 +108,13 @@ export function Shell() {
             </li>
           )}
         </ul>
-        <div className="mt-auto">
+        <div className="mt-auto space-y-4">
+          <p className="hidden items-center gap-2 px-2.5 text-[12.5px] text-ink-3 lg:flex">
+            <span className="live-dot h-2 w-2 rounded-full bg-ok" aria-hidden />
+            {user ? "Live updates on" : "Browsing as a guest"}
+          </p>
           {!user && (
-            <Link to="/login" className="block rounded-xl bg-cobalt px-3 py-2.5 text-center text-[15px] font-semibold text-white hover:bg-cobalt-2">
+            <Link to="/login" className="block rounded-xl bg-pearl px-3 py-2.5 text-center text-[15px] font-semibold text-void transition-colors hover:bg-white">
               <span className="hidden lg:inline">Sign in</span>
               <span className="lg:hidden">In</span>
             </Link>
@@ -117,7 +123,7 @@ export function Shell() {
       </nav>
 
       {/* Mobile top bar */}
-      <header className="sticky top-0 z-30 flex h-14 items-center border-b border-line bg-panel/90 px-4 backdrop-blur md:hidden">
+      <header className="glass sticky top-0 z-30 flex h-14 items-center border-b border-white/[.06] px-4 md:hidden">
         <Link to="/" className="flex items-center gap-2">
           <Logo size={26} />
           <span className="wordmark text-[23px] leading-none">buildgram</span>
@@ -129,7 +135,7 @@ export function Shell() {
               {!!count && <Badge n={count} />}
             </Link>
           ) : (
-            <Link to="/login" className="rounded-full bg-cobalt px-4 py-1.5 text-sm font-semibold text-white">
+            <Link to="/login" className="rounded-full bg-pearl px-4 py-1.5 text-sm font-semibold text-void">
               Sign in
             </Link>
           )}
@@ -143,7 +149,7 @@ export function Shell() {
       {/* Mobile tab bar */}
       <nav
         aria-label="Main"
-        className="fixed inset-x-0 bottom-0 z-30 flex h-16 items-stretch border-t border-line bg-panel/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+        className="glass fixed inset-x-0 bottom-0 z-30 flex h-16 items-stretch border-t border-white/[.06] pb-[env(safe-area-inset-bottom)] md:hidden"
       >
         {items
           .filter((i) => i.to !== "/notifications")
@@ -164,7 +170,7 @@ export function Shell() {
 
 function Badge({ n }: { n: number }) {
   return (
-    <span className="absolute -top-1.5 -right-2 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-rose px-1 text-[11px] font-bold text-white ring-2 ring-panel">
+    <span className="absolute -top-1.5 -right-2 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-rose px-1 text-[11px] font-bold text-void ring-2 ring-paper">
       {n > 99 ? "99+" : n}
     </span>
   );
@@ -173,11 +179,11 @@ function Badge({ n }: { n: number }) {
 export function Logo({ size = 30 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden className="shrink-0">
-      <rect width="64" height="64" rx="16" fill="#2E44D9" />
-      <rect x="14" y="14" width="16" height="16" rx="4" fill="#fff" />
-      <rect x="34" y="14" width="16" height="16" rx="8" fill="#fff" opacity=".7" />
-      <rect x="14" y="34" width="16" height="16" rx="8" fill="#fff" opacity=".7" />
-      <rect x="34" y="34" width="16" height="16" rx="4" fill="#E8446A" />
+      <rect width="64" height="64" rx="18" fill="#F2F3F5" />
+      <rect x="13" y="13" width="17" height="17" rx="5" fill="#15171C" />
+      <rect x="34" y="13" width="17" height="17" rx="8.5" fill="#15171C" opacity=".35" />
+      <rect x="13" y="34" width="17" height="17" rx="8.5" fill="#15171C" opacity=".35" />
+      <rect x="34" y="34" width="17" height="17" rx="5" fill="#FF5C7E" />
     </svg>
   );
 }

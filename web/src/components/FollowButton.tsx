@@ -38,8 +38,8 @@ export function FollowButton({
     <button
       onClick={() => (user ? m.mutate(!on) : nav("/login"))}
       disabled={m.isPending}
-      className={`${pad} shrink-0 rounded-full font-semibold transition-colors disabled:opacity-70 ${
-        on ? "border border-line bg-panel text-ink hover:border-rose hover:text-rose" : "bg-cobalt text-white hover:bg-cobalt-2"
+      className={`${pad} shrink-0 rounded-full font-semibold transition-colors duration-200 disabled:cursor-progress disabled:opacity-70 ${
+        on ? "border border-white/15 bg-white/[.04] text-ink hover:border-rose hover:text-rose" : "bg-pearl text-void hover:bg-white"
       }`}
     >
       {on ? "Following" : followsYou ? "Follow back" : "Follow"}

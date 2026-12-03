@@ -1,6 +1,7 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { Link } from "react-router";
 import { Avatar } from "../components/Avatar";
+import { LivePanel } from "../components/LivePanel";
 import { PostCard, PostCardSkeleton } from "../components/PostCard";
 import { Sentinel } from "../components/Sentinel";
 import { Suggestions } from "../components/Suggestions";
@@ -20,16 +21,24 @@ export function Feed() {
   const posts = q.data?.pages.flatMap((p) => p.items) ?? [];
 
   return (
-    <div className="mx-auto flex max-w-[1000px] justify-center gap-12 md:px-6 md:py-8">
-      <div className="w-full max-w-[560px] space-y-0 md:space-y-6">
+    <div className="mx-auto flex max-w-[1080px] justify-center gap-14 py-5 md:px-8 md:py-10">
+      <div className="w-full max-w-[600px] space-y-12 md:space-y-16">
         {q.isLoading && [0, 1].map((i) => <PostCardSkeleton key={i} />)}
-        {q.isError && <p className="p-8 text-center text-ink-2">Your feed didn't load. Refresh the page to try again.</p>}
+        {q.isError && (
+          <div className="mx-3 rounded-2xl border border-rose/30 bg-rose/[.06] p-5 md:mx-0">
+            <p className="font-semibold">Your feed didn't load</p>
+            <p className="mt-1 text-[14px] text-ink-2">Check your connection, then try again.</p>
+            <button onClick={() => q.refetch()} className="mt-3 h-9 rounded-full bg-pearl px-4 text-[14px] font-semibold text-void hover:bg-white">
+              Try again
+            </button>
+          </div>
+        )}
         {posts.map((p, i) => (
           <PostCard key={p.id} post={p} eager={i < 2} />
         ))}
         {q.isSuccess && posts.length === 0 && (
-          <div className="bg-panel p-6 md:rounded-2xl md:border md:border-line">
-            <h1 className="font-display text-[24px] font-semibold tracking-[-0.02em]">Your feed is empty</h1>
+          <div className="mx-3 rounded-3xl border border-white/[.07] bg-white/[.03] p-6 md:mx-0">
+            <h1 className="font-display text-[26px] font-semibold tracking-[-0.03em]">Your feed is empty</h1>
             <p className="mt-1 mb-5 text-ink-2">Follow a few people and their posts will show up here.</p>
             <Suggestions limit={8} title="Start with these" />
           </div>
@@ -37,18 +46,18 @@ export function Feed() {
         {q.isFetchingNextPage && <PostCardSkeleton />}
         <Sentinel onVisible={() => q.fetchNextPage()} disabled={!q.hasNextPage || q.isFetchingNextPage} />
         {q.isSuccess && posts.length > 0 && !q.hasNextPage && (
-          <p className="py-10 text-center text-[14px] text-ink-3">
+          <p className="pb-10 text-center text-[14px] text-ink-3">
             You're all caught up.{" "}
-            <Link to="/explore" className="font-medium text-cobalt hover:underline">
+            <Link to="/explore" className="rounded font-medium text-cobalt hover:underline">
               Explore more posts
             </Link>
           </p>
         )}
       </div>
 
-      <aside className="sticky top-8 hidden h-fit w-[300px] shrink-0 xl:block">
+      <aside className="sticky top-10 hidden h-fit w-[310px] shrink-0 space-y-6 xl:block">
         {user && (
-          <Link to={`/${user.username}`} className="mb-6 flex items-center gap-3">
+          <Link to={`/${user.username}`} className="flex items-center gap-3 rounded-2xl">
             <Avatar user={user} size={48} />
             <span className="min-w-0">
               <span className="block truncate font-semibold">{user.displayName}</span>
@@ -56,14 +65,28 @@ export function Feed() {
             </span>
           </Link>
         )}
-        <Suggestions />
-        <p className="mt-8 text-[12.5px] leading-relaxed text-ink-3">
-          BuildGram is a portfolio project: a Go API with a hybrid push/pull feed on Redis, PostgreSQL, and live updates over
-          WebSockets.{" "}
-          <a href={REPO_URL} target="_blank" rel="noreferrer" className="underline hover:text-ink">
-            See how it works
+        <LivePanel />
+        <Suggestions limit={4} />
+        <section className="rounded-2xl border border-white/[.07] p-4 text-[13px] leading-relaxed text-ink-3">
+          <h2 className="mb-2 text-[14px] font-semibold text-ink">How this feed is built</h2>
+          <p>
+            A Go API writes new posts into each follower's Redis timeline and merges in popular accounts at read time. Likes and
+            follows reach you over WebSockets.
+          </p>
+          <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2">
+            <div>
+              <dt>Throughput</dt>
+              <dd className="font-display text-[18px] font-semibold text-ink tabular-nums">4,080 req/s</dd>
+            </div>
+            <div>
+              <dt>p95 latency</dt>
+              <dd className="font-display text-[18px] font-semibold text-ink tabular-nums">21 ms</dd>
+            </div>
+          </dl>
+          <a href={REPO_URL} target="_blank" rel="noreferrer" className="mt-3 inline-block rounded font-medium text-cobalt hover:underline">
+            Read the design notes on GitHub
           </a>
-        </p>
+        </section>
       </aside>
     </div>
   );

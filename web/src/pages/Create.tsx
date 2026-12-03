@@ -58,7 +58,7 @@ export function Create() {
 
   return (
     <div className="mx-auto max-w-[920px] px-4 py-6 md:px-6 md:py-10">
-      <h1 className="mb-6 font-display text-[30px] font-semibold tracking-[-0.025em]">New post</h1>
+      <h1 className="mb-6 font-display text-[36px] leading-none font-semibold tracking-[-0.04em] md:mb-8 md:text-[44px]">New post</h1>
       <div className="grid gap-6 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
         <div
           onDragOver={(e) => {
@@ -67,8 +67,8 @@ export function Create() {
           }}
           onDragLeave={() => setDrag(false)}
           onDrop={onDrop}
-          className={`relative grid aspect-square place-items-center overflow-hidden rounded-2xl border-2 border-dashed transition-colors ${
-            drag ? "border-cobalt bg-cobalt-soft" : preview ? "border-transparent bg-ink" : "border-line bg-panel"
+          className={`relative grid aspect-square place-items-center overflow-hidden rounded-[24px] border-2 border-dashed transition-colors duration-200 ${
+            drag ? "border-cobalt bg-cobalt-soft" : preview ? "border-transparent bg-void" : "border-white/15 bg-white/[.03] hover:border-white/25"
           }`}
         >
           {preview ? (
@@ -76,13 +76,13 @@ export function Create() {
               <img src={preview} alt="Preview of your image" className={`h-full w-full object-contain transition-[filter] duration-700 ${up.ready ? "" : "blur-[2px] saturate-50"}`} />
               <button
                 onClick={() => input.current?.click()}
-                className="absolute right-3 bottom-3 rounded-full bg-panel/95 px-4 py-2 text-[13.5px] font-semibold shadow hover:bg-panel"
+                className="btn-primary absolute right-3 bottom-3 rounded-full px-4 py-2 text-[13.5px] shadow-[0_8px_24px_-8px_rgba(0,0,0,.8)]"
               >
                 Change image
               </button>
             </>
           ) : (
-            <button onClick={() => input.current?.click()} className="flex flex-col items-center gap-3 p-8 text-center">
+            <button onClick={() => input.current?.click()} className="flex h-full w-full flex-col items-center justify-center gap-3 rounded-[22px] p-8 text-center">
               <span className="grid h-16 w-16 place-items-center rounded-2xl bg-cobalt-soft text-cobalt">
                 <ImageIcon width={30} height={30} />
               </span>
@@ -104,7 +104,7 @@ export function Create() {
             maxLength={2200}
             rows={6}
             placeholder="Say something about it. Add #tags so people can find it."
-            className="w-full resize-none rounded-xl border border-line bg-panel p-3.5 text-[15px] outline-none focus:border-cobalt focus:ring-4 focus:ring-cobalt/10"
+            className="field resize-none p-3.5 leading-[1.55]"
           />
           <p className="mt-1 text-right text-[12.5px] text-ink-3">{caption.length} / 2,200</p>
 
@@ -118,7 +118,7 @@ export function Create() {
           <button
             onClick={() => share.mutate()}
             disabled={!up.ready || share.isPending}
-            className="mt-6 h-12 rounded-xl bg-cobalt font-semibold text-white transition-colors hover:bg-cobalt-2 disabled:cursor-not-allowed disabled:opacity-45 md:mt-auto"
+            className="btn-primary mt-6 h-12 rounded-[14px] md:mt-auto"
           >
             {share.isPending ? "Sharing…" : "Share"}
           </button>

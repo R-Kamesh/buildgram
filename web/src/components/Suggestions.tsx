@@ -15,7 +15,7 @@ export function Suggestions({ limit = 6, title = "People to follow" }: { limit?:
   if (!q.isLoading && items.length === 0) return null;
   return (
     <section>
-      <h2 className="mb-2 text-[14px] font-semibold text-ink-2">{title}</h2>
+      <h2 className="mb-1 text-[14px] font-semibold">{title}</h2>
       <ul className="space-y-0.5">
         {q.isLoading &&
           Array.from({ length: 4 }, (_, i) => (
@@ -26,7 +26,7 @@ export function Suggestions({ limit = 6, title = "People to follow" }: { limit?:
           ))}
         {items.map((u) => (
           <li key={u.id} className="flex items-center gap-3 py-2">
-            <Link to={`/${u.username}`} className="flex min-w-0 flex-1 items-center gap-3">
+            <Link to={`/${u.username}`} className="flex min-w-0 flex-1 items-center gap-3 rounded-xl">
               <Avatar user={u} size={40} />
               <span className="min-w-0">
                 <span className="block truncate text-[14px] font-semibold">{u.displayName}</span>

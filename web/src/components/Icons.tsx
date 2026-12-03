@@ -29,7 +29,7 @@ export const CompassIcon = (p: P) => (
 export const PlusIcon = (p: P) => (
   <svg {...base(p)}>
     <rect x="3.5" y="3.5" width="17" height="17" rx="5" fill={p.filled ? "currentColor" : "none"} />
-    <path d="M12 8v8M8 12h8" stroke={p.filled ? "white" : "currentColor"} />
+    <path d="M12 8v8M8 12h8" stroke={p.filled ? "var(--color-paper)" : "currentColor"} />
   </svg>
 );
 export const BellIcon = (p: P) => (
