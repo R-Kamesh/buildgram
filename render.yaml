@@ -1,5 +1,7 @@
-# Render blueprint: one Docker web service plus a private Key Value (Redis) instance.
-# PostgreSQL is external (Neon): set DATABASE_URL in the dashboard when prompted.
+# Render blueprint: one Docker web service.
+# PostgreSQL (Neon) and Redis are external: set DATABASE_URL and REDIS_URL in the dashboard when prompted.
+# Redis holds only rebuildable data (timelines, event stream, rate-limit counters), so any Redis works,
+# including an existing Render Key Value instance (use a spare DB index such as /1) or Upstash.
 services:
   - type: web
     name: buildgram
@@ -11,10 +13,7 @@ services:
       - key: DATABASE_URL
         sync: false
       - key: REDIS_URL
-        fromService:
-          type: keyvalue
-          name: buildgram-redis
-          property: connectionString
+        sync: false
       - key: JWT_SECRET
         generateValue: true
       - key: METRICS_TOKEN
@@ -22,9 +21,3 @@ services:
       # The demo has ~20 accounts, so a low threshold makes the celebrity (pull) path visible.
       - key: CELEB_THRESHOLD
         value: "12"
-  - type: keyvalue
-    name: buildgram-redis
-    plan: free
-    region: singapore
-    maxmemoryPolicy: allkeys-lru
-    ipAllowList: []
