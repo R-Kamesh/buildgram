@@ -1,0 +1,109 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #1b2130;
+  --color-ink-2: #4a5263;
+  --color-ink-3: #7c8494;
+  --color-paper: #f3f4f7;
+  --color-panel: #ffffff;
+  --color-line: #dce0e8;
+  --color-line-2: #eceef3;
+  --color-cobalt: #2e44d9;
+  --color-cobalt-2: #2335b8;
+  --color-cobalt-soft: #e8ebfc;
+  --color-rose: #e8446a;
+  --color-ok: #1f8a5b;
+  --font-display: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-cobalt);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  ::selection {
+    background: var(--color-cobalt-soft);
+  }
+}
+
+/* The one automatic motion: images "develop" from their blurhash into the sharp print. */
+.develop {
+  filter: blur(18px) saturate(0.4) contrast(0.9);
+  transform: scale(1.04);
+  opacity: 0;
+  transition:
+    filter 900ms cubic-bezier(0.2, 0.7, 0.1, 1),
+    transform 900ms cubic-bezier(0.2, 0.7, 0.1, 1),
+    opacity 450ms ease-out;
+}
+.develop.is-developed {
+  filter: none;
+  transform: none;
+  opacity: 1;
+}
+
+@keyframes heart-pop {
+  0% { transform: scale(0.3); opacity: 0; }
+  25% { transform: scale(1.15); opacity: 1; }
+  45% { transform: scale(0.95); }
+  70% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(1.1); opacity: 0; }
+}
+.heart-pop { animation: heart-pop 900ms ease-out forwards; }
+
+@keyframes like-bounce {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.28); }
+  100% { transform: scale(1); }
+}
+.like-bounce { animation: like-bounce 320ms cubic-bezier(0.3, 1.6, 0.5, 1); }
+
+@keyframes toast-in {
+  from { transform: translateY(12px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+.toast-in { animation: toast-in 220ms ease-out; }
+
+@keyframes sheet-in {
+  from { transform: translateY(16px) scale(0.985); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+.sheet-in { animation: sheet-in 240ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+
+@keyframes shimmer {
+  from { background-position: -200% 0; }
+  to { background-position: 200% 0; }
+}
+.skeleton {
+  background: linear-gradient(90deg, var(--color-line-2) 25%, #f7f8fa 50%, var(--color-line-2) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .develop, .develop.is-developed { transition: opacity 200ms; filter: none; transform: none; }
+  .heart-pop, .like-bounce, .toast-in, .sheet-in, .skeleton { animation: none; }
+}
+
+.wordmark {
+  font-family: var(--font-display);
+  font-weight: 750;
+  font-variation-settings: "wdth" 85;
+  letter-spacing: -0.035em;
+}
+
+.scrollbar-none::-webkit-scrollbar { display: none; }
+.scrollbar-none { scrollbar-width: none; }

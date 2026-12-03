@@ -1,0 +1,30 @@
+# Render blueprint: one Docker web service plus a private Key Value (Redis) instance.
+# PostgreSQL is external (Neon): set DATABASE_URL in the dashboard when prompted.
+services:
+  - type: web
+    name: buildgram
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /healthz
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: buildgram-redis
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: METRICS_TOKEN
+        generateValue: true
+      # The demo has ~20 accounts, so a low threshold makes the celebrity (pull) path visible.
+      - key: CELEB_THRESHOLD
+        value: "12"
+  - type: keyvalue
+    name: buildgram-redis
+    plan: free
+    region: singapore
+    maxmemoryPolicy: allkeys-lru
+    ipAllowList: []
